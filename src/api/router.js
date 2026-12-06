@@ -1,9 +1,10 @@
 import { authenticate } from "../lib/auth.js";
-import { HttpError, json, errorResponse } from "../lib/http.js";
+import { HttpError, errorResponse } from "../lib/http.js";
+import { bootstrapRoutes } from "./bootstrap.js";
+import { listRoutes } from "./lists.js";
+import { typeRoutes } from "./types.js";
 
-const meRoutes = [["GET", "/api/me", async ({ user }) => json(user)]];
-
-const ROUTES = [...meRoutes].map(([method, pattern, handler]) => {
+const ROUTES = [...bootstrapRoutes, ...listRoutes, ...typeRoutes].map(([method, pattern, handler]) => {
   const keys = [];
   const re = new RegExp(
     "^" + pattern.replace(/:([a-z_]+)/g, (_, k) => { keys.push(k); return "([^/]+)"; }) + "/?$",
