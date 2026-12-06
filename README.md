@@ -41,7 +41,7 @@ npm run dev                   # http://localhost:8788
    npx wrangler r2 bucket create lumifarm-farm-log
    npx wrangler d1 migrations apply lumifarm-farm-log --remote
    ```
-2. Cloudflare 後台 → Workers & Pages → 建立 Pages 專案 `lumifarm-farm-log`，連到這個 repo。建置指令留空，輸出目錄填 `public`。D1 和 R2 的綁定會從 `wrangler.toml` 讀取。
+2. Cloudflare 後台 → Workers & Pages → 建立 Pages 專案 `lumifarm-farm-log`，連到這個 repo。建置指令填 `npm ci --omit=dev`（只安裝執行時需要的 `jose`），輸出目錄填 `public`。D1 和 R2 的綁定會從 `wrangler.toml` 讀取。
 3. 自訂網域：加上 `log.lumifarm.org`。
 4. Cloudflare Zero Trust → Access → Applications → 新增 Self-hosted application：
    - 網域：`log.lumifarm.org`、`lumifarm-farm-log.pages.dev`、`*.lumifarm-farm-log.pages.dev`（三個都要，否則可以從 pages.dev 繞過登入）
