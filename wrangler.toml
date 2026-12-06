@@ -13,5 +13,5 @@ binding = "PHOTOS"
 bucket_name = "lumifarm-farm-log"
 
 [vars]
-ACCESS_TEAM_DOMAIN = ""
-ACCESS_AUD = ""
+ACCESS_TEAM_DOMAIN = "patient-sun-021b.cloudflareaccess.com"
+ACCESS_AUD = "78530cc08fbac7ccecdcbf942f663a1b6733a55ebba6a93e2b9b043cf8f96344"
