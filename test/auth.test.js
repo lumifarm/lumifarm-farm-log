@@ -32,7 +32,7 @@ describe("authentication", () => {
   it("returns member for valid token (case-insensitive email)", async () => {
     const res = await handleApi(req("/api/me", { jwt: "x" }), env, { verify: async () => ({ email: "A@example.com" }) });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ id: "m_a", email: "a@example.com", display_name: "測試甲" });
+    expect(await res.json()).toEqual({ id: "m_a", email: "a@example.com", display_name: "測試甲", guide_ack_at: "2026-01-01T00:00:00.000Z" });
   });
 
   it("uses DEV_AUTH_EMAIL on localhost", async () => {

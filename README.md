@@ -59,4 +59,5 @@ npm run dev                   # http://localhost:8788
 - 欄位建立後不能刪除，只能隱藏；數字欄位的單位和選項只能新增。這樣舊紀錄才不會壞掉。
 - 修改紀錄時，舊版本會存進 `record_revisions`；刪除只做標記，不會真正刪掉。
 - 人時 = 工時 ×（參與成員數 + 其他幫忙人數）。
+- 每位成員第一次登入要先看完填寫說明並按確認（存在 `members.guide_ack_at`），之前伺服器會拒絕所有新增與修改。說明內容在 `public/js/views/guide.js`。
 - 新增成員要做兩件事：Cloudflare Access 的「成員」原則加上 Email，以及 `members` 表新增一筆（指令見上方部署第 5 步）。

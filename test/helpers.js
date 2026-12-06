@@ -6,7 +6,8 @@ export const MEMBER_B = { id: "m_b", email: "b@example.com", display_name: "æ¸¬è
 
 export async function seedMembers() {
   for (const m of [MEMBER_A, MEMBER_B]) {
-    await env.DB.prepare("INSERT OR IGNORE INTO members (id, email, display_name) VALUES (?, ?, ?)").bind(m.id, m.email, m.display_name).run();
+    // Test members have already read the first-login guide; test/guide.test.js covers members who haven't.
+    await env.DB.prepare("INSERT OR IGNORE INTO members (id, email, display_name, guide_ack_at) VALUES (?, ?, ?, '2026-01-01T00:00:00.000Z')").bind(m.id, m.email, m.display_name).run();
   }
 }
 

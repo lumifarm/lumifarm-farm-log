@@ -1,12 +1,14 @@
 import { h, toast } from "./lib/dom.js";
-import { loadBoot } from "./store.js";
+import { loadBoot, store } from "./store.js";
 import { renderHome } from "./views/home.js";
 import { renderRecordForm } from "./views/record-form.js";
+import { renderGuide, routes as guideRoutes } from "./views/guide.js";
 
 const routes = [
   [/^#?\/?$/, "home", () => renderHome()],
   [/^#\/new\/([a-z0-9_]+)$/, "home", (m) => renderRecordForm({ typeKey: m[1] })],
   [/^#\/records\/([A-Za-z0-9_]+)\/edit$/, "records", (m) => renderRecordForm({ recordId: m[1] })],
+  ...guideRoutes,
 ];
 
 export function addRoutes(more) {
@@ -20,7 +22,21 @@ export function show(...nodes) {
   window.scrollTo(0, 0);
 }
 
+function afterGuide() {
+  if (!location.hash || location.hash === "#/") route();
+  else location.hash = "#/";
+}
+
 async function route() {
+  // First login: nothing else is shown until the member has confirmed the guide.
+  if (!store.boot.me.guide_ack_at) {
+    try {
+      renderGuide({ onDone: afterGuide });
+    } catch (err) {
+      show(h("div", { class: "error" }, err.message || "發生錯誤"));
+    }
+    return;
+  }
   const hash = location.hash || "#/";
   for (const [re, tab, render] of routes) {
     const m = hash.match(re);

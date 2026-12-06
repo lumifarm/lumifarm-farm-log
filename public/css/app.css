@@ -134,3 +134,10 @@ details summary { cursor: pointer; color: var(--leaf); font-weight: 600; padding
 .data-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .data-table th, .data-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
 .data-table th { color: var(--muted); font-weight: 600; }
+
+/* First-login guide */
+.guide-steps { padding-left: 1.4rem; }
+.guide-steps li { margin-bottom: .75rem; }
+.guide-steps li p { margin: .35rem 0 0; }
+.guide-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.guide-check input { width: 1.25rem; height: 1.25rem; }

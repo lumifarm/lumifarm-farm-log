@@ -1,6 +1,6 @@
 import { authenticate } from "../lib/auth.js";
 import { HttpError, errorResponse } from "../lib/http.js";
-import { bootstrapRoutes } from "./bootstrap.js";
+import { bootstrapRoutes, GUIDE_PATH } from "./bootstrap.js";
 import { listRoutes } from "./lists.js";
 import { typeRoutes } from "./types.js";
 import { recordRoutes } from "./records.js";
@@ -26,6 +26,10 @@ export async function handleApi(request, env, deps = {}) {
       if ((site && site !== "same-origin") || (origin && origin !== url.origin)) {
         throw new HttpError(403, "cross_site", "不接受從其他網站送來的請求");
       }
+    }
+    const writes = request.method !== "GET" && request.method !== "HEAD";
+    if (writes && !user.guide_ack_at && url.pathname !== GUIDE_PATH) {
+      throw new HttpError(403, "guide_required", "請先看完填寫說明並按「我看完了，開始使用」");
     }
     let pathMatched = false;
     for (const r of ROUTES) {

@@ -46,6 +46,7 @@ async function renderSettings() {
   const backup = await import("./backup.js").catch(() => null);
   show(
     h("h1", {}, "設定"),
+    h("section", { class: "card" }, h("h2", {}, "填寫說明"), h("p", { class: "muted" }, "第一次登入時看過的教學，可以隨時再看一次。"), h("a", { class: "btn", href: "#/guide" }, "📖 再看一次填寫說明")),
     h("section", { class: "card" },
       h("h2", {}, "紀錄類型"),
       [...store.boot.record_types].sort((a, b) => a.sort - b.sort).map((t) => h("div", { class: `list-item${t.active ? "" : " inactive"}` },

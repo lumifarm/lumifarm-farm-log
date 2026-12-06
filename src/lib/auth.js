@@ -33,7 +33,7 @@ export async function authenticate(request, env, { verify = verifyAccessJwt } = 
     }
   }
   const member = await env.DB.prepare(
-    "SELECT id, email, display_name FROM members WHERE lower(email) = lower(?) AND active = 1",
+    "SELECT id, email, display_name, guide_ack_at FROM members WHERE lower(email) = lower(?) AND active = 1",
   ).bind(email).first();
   if (!member) throw new HttpError(403, "forbidden", "這個帳號沒有使用權限");
   return member;
