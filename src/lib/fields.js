@@ -199,15 +199,4 @@ export function validateRecordData(defs, data, refExists) {
   return { errors, data: clean };
 }
 
-export function listNumericPaths(defs) {
-  const out = [];
-  for (const def of defs) {
-    if (def.type === "number") out.push({ path: def.id, label: def.label, inGroup: false });
-    if (def.type === "group") {
-      for (const sub of def.fields || []) {
-        if (sub.type === "number") out.push({ path: `${def.id}.${sub.id}`, label: `${def.label}／${sub.label}`, inGroup: true });
-      }
-    }
-  }
-  return out;
-}
+export { listNumericPaths } from "../../public/js/lib/aggregate.js";

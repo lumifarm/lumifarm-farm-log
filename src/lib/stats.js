@@ -1,4 +1,5 @@
 import { addDays } from "../../public/js/lib/time.js";
+export { periodOf, sumByPeriod } from "../../public/js/lib/aggregate.js";
 
 export function personHours(record, { membersOnly = false } = {}) {
   const people = record.member_ids.length + (membersOnly ? 0 : record.helper_count);
@@ -41,24 +42,6 @@ export function numericPoints(records, path) {
     }
   }
   return points;
-}
-
-export function periodOf(date, period) {
-  if (period === "quarter") return `${date.slice(0, 4)}-Q${Math.floor((Number(date.slice(5, 7)) - 1) / 3) + 1}`;
-  return date.slice(0, 7);
-}
-
-export function sumByPeriod(points, period, keyOf) {
-  const map = new Map();
-  for (const p of points) {
-    const key = keyOf(p) ?? "";
-    const id = JSON.stringify([periodOf(p.date, period), key, p.unit]);
-    const cur = map.get(id) || { period: periodOf(p.date, period), key, unit: p.unit, sum: 0, count: 0 };
-    cur.sum += p.value;
-    cur.count += 1;
-    map.set(id, cur);
-  }
-  return [...map.values()].sort((a, b) => a.period.localeCompare(b.period) || String(a.key).localeCompare(String(b.key)) || a.unit.localeCompare(b.unit));
 }
 
 export function maintenanceDue(records, machines, today, soonDays = 7) {

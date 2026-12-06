@@ -93,4 +93,12 @@ describe("photos", () => {
     expect(r.status).toBe(400);
     expect(r.data.error.code).toBe("too_many_photos");
   });
+
+  it("include_deleted serves a soft-deleted photo for backups", async () => {
+    const r = await upload();
+    await call(`/api/photos/${r.data.id}`, { method: "DELETE" });
+    const got = await call(`/api/photos/${r.data.id}?size=full&include_deleted=1`);
+    expect(got.status).toBe(200);
+    expect(got.res.headers.get("content-type")).toBe("image/jpeg");
+  });
 });

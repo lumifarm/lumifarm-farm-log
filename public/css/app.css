@@ -129,3 +129,8 @@ input[type="checkbox"] { width: 24px; height: 24px; }
   .type-grid { grid-template-columns: repeat(4, 1fr); }
   .chart-box { height: 340px; }
 }
+
+details summary { cursor: pointer; color: var(--leaf); font-weight: 600; padding: .5rem 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.data-table th, .data-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
+.data-table th { color: var(--muted); font-weight: 600; }

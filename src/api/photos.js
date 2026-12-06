@@ -54,7 +54,10 @@ async function uploadPhoto({ env, params, request }) {
 }
 
 async function getPhoto({ env, params, url }) {
-  const row = await env.DB.prepare("SELECT r2_key, thumb_key FROM photos WHERE id = ? AND deleted_at IS NULL").bind(params.id).first();
+  const includeDeleted = url.searchParams.get("include_deleted") === "1";
+  const row = await env.DB.prepare(
+    `SELECT r2_key, thumb_key FROM photos WHERE id = ?${includeDeleted ? "" : " AND deleted_at IS NULL"}`,
+  ).bind(params.id).first();
   if (!row) throw new HttpError(404, "not_found", "找不到這張照片");
   const key = url.searchParams.get("size") === "full" ? row.r2_key : row.thumb_key;
   const obj = await env.PHOTOS.get(key);
