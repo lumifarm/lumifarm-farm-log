@@ -90,3 +90,14 @@ export function fromRecord(record, type) {
     data,
   };
 }
+
+export function nextCustomId(fields) {
+  const used = new Set();
+  for (const f of fields) {
+    used.add(f.id);
+    for (const sub of f.fields || []) used.add(sub.id);
+  }
+  let n = 1;
+  while (used.has(`f_custom_${n}`)) n += 1;
+  return `f_custom_${n}`;
+}

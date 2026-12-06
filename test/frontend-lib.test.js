@@ -75,3 +75,12 @@ describe("form model", () => {
     expect(toPayload(state, HARVEST)).toEqual({ type_id, date, start_time, duration_min, helper_count, member_ids, plot_ids, notes, data });
   });
 });
+
+import { nextCustomId } from "../public/js/lib/form-model.js";
+
+describe("nextCustomId", () => {
+  it("skips ids already used, including group sub-fields", () => {
+    expect(nextCustomId([])).toBe("f_custom_1");
+    expect(nextCustomId([{ id: "f_custom_1" }, { id: "f_g", type: "group", fields: [{ id: "f_custom_2" }] }])).toBe("f_custom_3");
+  });
+});

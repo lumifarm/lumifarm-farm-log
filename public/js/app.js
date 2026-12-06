@@ -16,7 +16,7 @@ export function addRoutes(more) {
 const main = () => document.getElementById("main");
 
 export function show(...nodes) {
-  main().replaceChildren(...nodes);
+  main().replaceChildren(...nodes.flat(Infinity).filter((n) => n !== "" && n !== null && n !== undefined));
   window.scrollTo(0, 0);
 }
 
