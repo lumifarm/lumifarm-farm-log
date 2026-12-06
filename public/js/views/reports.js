@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import { show } from "../app.js";
 import { store, typeById, typeByKey, nameOf } from "../store.js";
 import { todayInTaipei } from "../lib/time.js";
-import { sumByPeriod, listNumericPaths } from "../lib/aggregate.js";
+import { sumByPeriod, listNumericPaths, averageByDate } from "../lib/aggregate.js";
 
 // Validated categorical palette (dataviz reference instance, light surface #ffffff), fixed order.
 const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
@@ -12,6 +12,8 @@ const GRID = "#ece6da";
 
 const range = { from: "", to: "", membersOnly: false };
 const charts = [];
+let renderToken = 0;
+const TOO_MANY = `圖表只畫前 ${SERIES.length} 條，其他的請看下方數據表。`;
 
 function defaultRange() {
   const today = todayInTaipei();
@@ -97,28 +99,27 @@ async function harvestCard(state) {
   });
   const table = dataTable(["期間", keyKind === "plots" ? "區塊" : "作物", "重量", "筆數"],
     sums.map((s) => [s.period, nameOf(keyKind, s.key), `${+s.sum.toFixed(2)} ${s.unit}`, s.count]));
-  return chartCard(title, { type: "bar", data: { labels: periods, datasets }, options: baseOptions({ stacked: true, yTitle: "公斤" }) }, table);
+  return chartCard(title, { type: "bar", data: { labels: periods, datasets }, options: baseOptions({ stacked: true, yTitle: "公斤" }) }, table,
+    keys.length > SERIES.length ? TOO_MANY : "");
 }
 
 function lineChartCard(title, points, unitTitle) {
   const color = colorFor(store.boot.plots.map((p) => p.id));
-  const byPlot = new Map();
-  for (const p of points) {
-    const key = p.plot_id ?? "";
-    if (!byPlot.has(key)) byPlot.set(key, []);
-    byPlot.get(key).push(p);
-  }
-  const dates = [...new Set(points.map((p) => p.date))].sort();
-  const datasets = [...byPlot.entries()].slice(0, SERIES.length).map(([plot, pts]) => ({
+  // Several samples of one plot on the same day are averaged (the table keeps every value).
+  const { dates, series } = averageByDate(points, (p) => p.plot_id);
+  const datasets = [...series.entries()].slice(0, SERIES.length).map(([plot, values]) => ({
     label: plot ? nameOf("plots", plot) : "未指定區塊",
-    data: dates.map((d) => pts.find((p) => p.date === d)?.value ?? null),
+    data: values,
     borderColor: plot ? color(plot) : "#7b7366", backgroundColor: plot ? color(plot) : "#7b7366",
     borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: "#ffffff", pointBorderWidth: 2, spanGaps: true, tension: 0,
   }));
   const options = baseOptions({ yTitle: unitTitle });
   options.scales.y.beginAtZero = false;
   const table = dataTable(["日期", "區塊", "數值"], points.map((p) => [p.date, p.plot_id ? nameOf("plots", p.plot_id) : "—", `${p.value} ${p.unit}`]));
-  return chartCard(title, { type: "line", data: { labels: dates, datasets }, options }, table);
+  const notes = [];
+  if (points.length > [...series.values()].reduce((n, v) => n + v.filter((x) => x !== null).length, 0)) notes.push("同一天同一區塊有多筆時，圖上畫平均值。");
+  if (series.size > SERIES.length) notes.push(TOO_MANY);
+  return chartCard(title, { type: "line", data: { labels: dates, datasets }, options }, table, notes.join(""));
 }
 
 async function seriesCards(type, paths) {
@@ -142,6 +143,7 @@ async function soilCards() {
 }
 
 async function renderReports() {
+  const token = ++renderToken;
   while (charts.length) charts.pop().destroy();
   if (!range.from) Object.assign(range, defaultRange());
   if (!window.Chart) throw new Error("圖表元件還沒載入，請重新整理");
@@ -159,11 +161,15 @@ async function renderReports() {
   };
   fillPaths();
   typeSel.addEventListener("change", () => { state.customType = typeSel.value; state.customPath = ""; fillPaths(); });
+  let customToken = 0;
   pathSel.addEventListener("change", async () => {
     state.customPath = pathSel.value;
     const t = typeById(state.customType);
     const p = t && listNumericPaths(t.fields).find((x) => x.path === state.customPath);
-    customBox.replaceChildren(...(p ? await seriesCards(t, [p]) : []));
+    const mine = ++customToken;
+    const cards = p ? await seriesCards(t, [p]) : [];
+    if (mine !== customToken) return; // a newer selection is already loading
+    customBox.replaceChildren(...cards);
     if (p && !customBox.children.length) customBox.append(h("p", { class: "muted" }, "這段期間沒有資料。"));
   });
 
@@ -189,6 +195,8 @@ async function renderReports() {
       h("option", { value: "month", selected: state.harvestPeriod === "month" }, "每月"), h("option", { value: "quarter", selected: state.harvestPeriod === "quarter" }, "每季")));
 
   const [ph, hv, soil] = await Promise.all([personHoursCard(), harvestCard(state), soilCards()]);
+  // The user changed the range or left the page while loading: a newer render owns the screen.
+  if (token !== renderToken || location.hash !== "#/reports") return;
   const main = document.getElementById("main");
   main.lastElementChild.remove();
   main.append(

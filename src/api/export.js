@@ -17,7 +17,7 @@ async function csvRoute({ env, url }) {
   const lookups = { members: toMap(members), plots: toMap(lists.plots), machines: toMap(lists.machines), crops: toMap(lists.crops), materials: toMap(lists.materials) };
   const name = `${type.key}_${range.from ?? "all"}_${range.to ?? "all"}.csv`;
   return new Response(recordsToCsv(type, records, lookups), {
-    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${name}"` },
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "x-content-type-options": "nosniff" },
   });
 }
 

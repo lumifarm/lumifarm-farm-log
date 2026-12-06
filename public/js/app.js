@@ -1,4 +1,4 @@
-import { h } from "./lib/dom.js";
+import { h, toast } from "./lib/dom.js";
 import { loadBoot } from "./store.js";
 import { renderHome } from "./views/home.js";
 import { renderRecordForm } from "./views/record-form.js";
@@ -50,5 +50,10 @@ async function start() {
   window.addEventListener("hashchange", route);
   route();
 }
+
+// Errors from button handlers would otherwise vanish silently.
+window.addEventListener("unhandledrejection", (e) => {
+  toast(e.reason?.message || "發生錯誤，請再試一次");
+});
 
 start();

@@ -22,13 +22,21 @@ export function monthlyPersonHours(records, opts = {}) {
 
 const str = (v) => (typeof v === "string" ? v : null);
 
-export function numericPoints(records, path) {
+const refId = (defs, kind) => (defs || []).find((d) => d.type === "ref" && d.ref === kind)?.id;
+
+// Plot and crop refs are located by the type definition, so custom types work too.
+export function numericPoints(records, path, fields) {
   const [first, second] = path.split(".");
+  const groupDefs = fields.find((d) => d.id === first && d.type === "group")?.fields;
+  const topPlot = refId(fields, "plots");
+  const topCrop = refId(fields, "crops");
+  const rowPlot = refId(groupDefs, "plots");
+  const rowCrop = refId(groupDefs, "crops");
   const points = [];
   for (const r of records) {
     const singlePlot = r.all_plot_ids?.length === 1 ? r.all_plot_ids[0] : null;
-    const recPlot = str(r.data.f_plot) ?? singlePlot;
-    const recCrop = str(r.data.f_crop);
+    const recPlot = (topPlot && str(r.data[topPlot])) ?? singlePlot;
+    const recCrop = (topCrop && str(r.data[topCrop])) ?? null;
     const push = (val, rowId, plot, crop) => {
       if (!val || typeof val.value !== "number") return;
       points.push({ record_id: r.id, row_id: rowId, date: r.date, value: val.value, unit: val.unit, plot_id: plot, crop_id: crop });
@@ -37,7 +45,7 @@ export function numericPoints(records, path) {
       push(r.data[first], null, recPlot, recCrop);
     } else {
       for (const row of Array.isArray(r.data[first]) ? r.data[first] : []) {
-        push(row[second], row._row ?? null, str(row.f_plot) ?? recPlot, str(row.f_crop) ?? recCrop);
+        push(row[second], row._row ?? null, (rowPlot && str(row[rowPlot])) ?? recPlot, (rowCrop && str(row[rowCrop])) ?? recCrop);
       }
     }
   }

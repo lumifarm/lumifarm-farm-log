@@ -28,6 +28,18 @@ function checkMeta(body) {
   if (body.active !== undefined && body.active !== 0 && body.active !== 1) throw new HttpError(400, "invalid", "啟用狀態格式錯誤");
 }
 
+function referencesPlots(fields) {
+  return (fields || []).some((d) => (d?.type === "ref" && d.ref === "plots") || (d?.type === "group" && referencesPlots(d.fields)));
+}
+
+// A record's own plots and plots named inside its data must never mix:
+// a type that names plots in its fields does not also ask for record-level plots.
+function checkPlotMode(body) {
+  if (body.plot_mode !== "none" && Array.isArray(body.fields) && referencesPlots(body.fields)) {
+    throw new HttpError(400, "invalid", "欄位裡已經有「區塊」時，紀錄本身不能再選區塊（區塊設定請選「不需要」）");
+  }
+}
+
 function checkFields(next, prev) {
   const errors = validateTypeDefs(next, prev);
   if (errors.length) throw new HttpError(400, "invalid_fields", errors.join("、"));
@@ -41,6 +53,7 @@ async function createType({ env, request }) {
     throw new HttpError(400, "invalid", "類型代碼已經存在");
   }
   checkFields(body.fields, null);
+  checkPlotMode(body);
   const id = newId("rt");
   await env.DB.prepare(
     "INSERT INTO record_types (id, key, name, icon, plot_mode, sort, active, fields_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -54,6 +67,10 @@ async function updateType({ env, params, request }) {
   const body = await readJson(request);
   checkMeta(body);
   checkFields(body.fields, prev.fields);
+  checkPlotMode(body);
+  if (body.plot_mode !== prev.plot_mode && await env.DB.prepare("SELECT 1 FROM records WHERE type_id = ? LIMIT 1").bind(params.id).first()) {
+    throw new HttpError(400, "invalid", "這個類型已經有紀錄，區塊設定不能修改");
+  }
   await env.DB.prepare(
     "UPDATE record_types SET name = ?, icon = ?, plot_mode = ?, sort = ?, active = ?, fields_json = ?, updated_at = ? WHERE id = ?",
   ).bind(body.name.trim(), body.icon ?? prev.icon, body.plot_mode, body.sort ?? prev.sort, body.active ?? prev.active, JSON.stringify(body.fields), new Date().toISOString(), params.id).run();

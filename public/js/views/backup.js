@@ -9,18 +9,30 @@ function markReminded() {
   localStorage.setItem(REMIND_KEY, monthKey(todayInTaipei()));
 }
 
-async function* backupEntries(dump, onProgress) {
+// Files that can't be fetched are listed in `failed` so the caller can warn instead of
+// presenting an incomplete zip as a full backup.
+export async function* backupEntries(dump, onProgress, failed, fetchFn = (u) => fetch(u)) {
+  const grab = async (url, name) => {
+    try {
+      const res = await fetchFn(url);
+      if (res.ok) return { name, input: await res.arrayBuffer() };
+    } catch {
+      // network error: fall through
+    }
+    failed.push(name);
+    return null;
+  };
   yield { name: "data.json", input: JSON.stringify(dump, null, 2) };
   for (const t of dump.tables.record_types) {
-    const res = await fetch(`/api/export/csv?type=${encodeURIComponent(t.id)}`);
-    if (res.ok) yield { name: `csv/${t.key}.csv`, input: await res.arrayBuffer() };
+    const entry = await grab(`/api/export/csv?type=${encodeURIComponent(t.id)}`, `csv/${t.key}.csv`);
+    if (entry) yield entry;
   }
   const photos = dump.tables.photos;
   for (let i = 0; i < photos.length; i += 1) {
     const p = photos[i];
     onProgress(`打包照片 ${i + 1}/${photos.length}…`);
-    const res = await fetch(`/api/photos/${p.id}?size=full&include_deleted=1`);
-    if (res.ok) yield { name: `photos/${p.record_id}/${p.id}.jpg`, input: await res.arrayBuffer() };
+    const entry = await grab(`/api/photos/${p.id}?size=full&include_deleted=1`, `photos/${p.record_id}/${p.id}.jpg`);
+    if (entry) yield entry;
   }
 }
 
@@ -29,14 +41,15 @@ export async function downloadFullBackup(onProgress = () => {}) {
   onProgress("讀取資料…");
   const dump = await api("/api/export/full");
   const filename = `lumifarm-farm-log-backup-${todayInTaipei()}.zip`;
-  const zip = downloadZip(backupEntries(dump, onProgress));
+  const failed = [];
+  const zip = downloadZip(backupEntries(dump, onProgress, failed));
   if (window.showSaveFilePicker) {
     // Stream straight to disk so many photos never sit in memory at once.
     let handle;
     try {
       handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: "ZIP", accept: { "application/zip": [".zip"] } }] });
     } catch {
-      return false; // user cancelled
+      return null; // user cancelled
     }
     await zip.body.pipeTo(await handle.createWritable());
   } else {
@@ -47,8 +60,9 @@ export async function downloadFullBackup(onProgress = () => {}) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
   }
-  markReminded();
-  return true;
+  // Only a complete backup counts for this month's reminder.
+  if (!failed.length) markReminded();
+  return { failed };
 }
 
 function backupButton(label = "下載完整備份") {
@@ -56,8 +70,13 @@ function backupButton(label = "下載完整備份") {
   const btn = h("button", { class: "btn primary", onclick: async () => {
     btn.disabled = true;
     try {
-      if (await downloadFullBackup((s) => { status.textContent = s; })) toast("備份已下載");
+      const result = await downloadFullBackup((s) => { status.textContent = s; });
       status.textContent = "";
+      if (result?.failed.length) {
+        status.textContent = `備份不完整：有 ${result.failed.length} 個檔案沒有備份到（${result.failed.slice(0, 3).join("、")}${result.failed.length > 3 ? "…" : ""}），請稍後再下載一次。`;
+      } else if (result) {
+        toast("備份已下載");
+      }
     } catch (err) {
       status.textContent = `備份失敗：${err.message}`;
     } finally {

@@ -20,13 +20,25 @@ export async function handleApi(request, env, deps = {}) {
   try {
     const user = await authenticate(request, env, deps);
     const url = new URL(request.url);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      const site = request.headers.get("sec-fetch-site");
+      const origin = request.headers.get("origin");
+      if ((site && site !== "same-origin") || (origin && origin !== url.origin)) {
+        throw new HttpError(403, "cross_site", "不接受從其他網站送來的請求");
+      }
+    }
     let pathMatched = false;
     for (const r of ROUTES) {
       const m = url.pathname.match(r.re);
       if (!m) continue;
       pathMatched = true;
       if (r.method !== request.method) continue;
-      const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      let params;
+      try {
+        params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      } catch {
+        throw new HttpError(404, "not_found", "找不到這個項目");
+      }
       return await r.handler({ request, env, url, params, user, deps });
     }
     if (pathMatched) throw new HttpError(405, "method_not_allowed", "不支援這個操作");

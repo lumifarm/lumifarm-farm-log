@@ -63,7 +63,7 @@ async function getPhoto({ env, params, url }) {
   const obj = await env.PHOTOS.get(key);
   if (!obj) throw new HttpError(404, "not_found", "找不到這張照片");
   return new Response(obj.body, {
-    headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable" },
+    headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable", "x-content-type-options": "nosniff" },
   });
 }
 

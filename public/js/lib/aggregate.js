@@ -30,3 +30,23 @@ export function listNumericPaths(defs) {
   }
   return out;
 }
+
+// One line per key; same-day values for a key are averaged, missing days are null.
+export function averageByDate(points, keyOf) {
+  const dates = [...new Set(points.map((p) => p.date))].sort();
+  const acc = new Map();
+  for (const p of points) {
+    const key = keyOf(p) ?? "";
+    if (!acc.has(key)) acc.set(key, new Map());
+    const byDate = acc.get(key);
+    const cur = byDate.get(p.date) || { sum: 0, n: 0 };
+    cur.sum += p.value;
+    cur.n += 1;
+    byDate.set(p.date, cur);
+  }
+  const series = new Map();
+  for (const [key, byDate] of acc) {
+    series.set(key, dates.map((d) => (byDate.has(d) ? byDate.get(d).sum / byDate.get(d).n : null)));
+  }
+  return { dates, series };
+}

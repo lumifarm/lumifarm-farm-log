@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { personHours, monthlyPersonHours, numericPoints, sumByPeriod, maintenanceDue, periodOf } from "../src/lib/stats.js";
 import { todayInTaipei } from "../public/js/lib/time.js";
 
+const HARVEST_FIELDS = [{ id: "f_items", type: "group", fields: [
+  { id: "f_crop", type: "ref", ref: "crops" }, { id: "f_plot", type: "ref", ref: "plots" }, { id: "f_weight", type: "number", unit: "公斤" }] }];
+const FUEL_FIELDS = [{ id: "f_fuel", type: "number", unit: "公升" }];
 const rec = (o) => ({ id: "r", type_id: "rt_weeding", date: "2026-12-06", created_at: "2026-12-06T00:00:00Z", duration_min: 120, helper_count: 0, member_ids: ["m_a", "m_b"], plot_ids: [], all_plot_ids: [], data: {}, ...o });
 
 describe("person hours", () => {
@@ -29,7 +32,7 @@ describe("numeric points", () => {
       { _row: "row_2", f_crop: "c2", f_plot: "p2", f_weight: { value: 1.1, unit: "公斤" } },
       { _row: "row_3", f_crop: "c3", f_plot: "p2" },
     ] } });
-    expect(numericPoints([r], "f_items.f_weight")).toEqual([
+    expect(numericPoints([r], "f_items.f_weight", HARVEST_FIELDS)).toEqual([
       { record_id: "h1", row_id: "row_1", date: "2026-12-06", value: 2.3, unit: "公斤", plot_id: "p1", crop_id: "c1" },
       { record_id: "h1", row_id: "row_2", date: "2026-12-06", value: 1.1, unit: "公斤", plot_id: "p2", crop_id: "c2" },
     ]);
@@ -37,9 +40,9 @@ describe("numeric points", () => {
 
   it("numericPoints uses single record plot for flat fields", () => {
     const r = rec({ id: "m1", plot_ids: ["p9"], all_plot_ids: ["p9"], data: { f_fuel: { value: 1.5, unit: "公升" } } });
-    expect(numericPoints([r], "f_fuel")).toEqual([{ record_id: "m1", row_id: null, date: "2026-12-06", value: 1.5, unit: "公升", plot_id: "p9", crop_id: null }]);
+    expect(numericPoints([r], "f_fuel", FUEL_FIELDS)).toEqual([{ record_id: "m1", row_id: null, date: "2026-12-06", value: 1.5, unit: "公升", plot_id: "p9", crop_id: null }]);
     const two = rec({ id: "m2", plot_ids: ["p1", "p2"], all_plot_ids: ["p1", "p2"], data: { f_fuel: { value: 1, unit: "公升" } } });
-    expect(numericPoints([two], "f_fuel")[0].plot_id).toBeNull();
+    expect(numericPoints([two], "f_fuel", FUEL_FIELDS)[0].plot_id).toBeNull();
   });
 
   it("sumByPeriod never mixes units", () => {

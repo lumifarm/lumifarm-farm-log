@@ -23,7 +23,7 @@ async function seriesRoute({ env, url }) {
   const path = url.searchParams.get("path") || "";
   if (!listNumericPaths(type.fields).some((p) => p.path === path)) throw new HttpError(400, "invalid", "這個欄位不是數值欄位");
   const records = await loadRecords(env.DB, { ...rangeFrom(url), type: type.id });
-  return json({ points: numericPoints(records, path) });
+  return json({ points: numericPoints(records, path, type.fields) });
 }
 
 async function maintenanceRoute({ env }) {
