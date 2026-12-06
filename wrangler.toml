@@ -1,0 +1,17 @@
+name = "lumifarm-farm-log"
+pages_build_output_dir = "public"
+compatibility_date = "2026-08-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lumifarm-farm-log"
+database_id = "00000000-0000-0000-0000-000000000000"  # Task 12 換成真的
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "lumifarm-farm-log"
+
+[vars]
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
