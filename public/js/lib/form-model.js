@@ -55,6 +55,7 @@ export function toPayload(state, type) {
     helper_count: Number(state.helper_count) || 0,
     member_ids: state.member_ids,
     plot_ids: type.plot_mode === "none" ? [] : state.plot_ids,
+    site_id: state.site_id || null,
     notes: (state.notes || "").trim(),
     data: cleanFlat(type.fields, state.data),
   };
@@ -86,9 +87,16 @@ export function fromRecord(record, type) {
     helper_count: record.helper_count,
     member_ids: [...record.member_ids],
     plot_ids: [...record.plot_ids],
+    site_id: record.site_id ?? "",
     notes: record.notes,
     data,
   };
+}
+
+// A new record starts at the only active site; with several, the person picks (or leaves it blank).
+export function defaultSiteId(sites) {
+  const active = sites.filter((s) => s.active);
+  return active.length === 1 ? active[0].id : "";
 }
 
 export function nextCustomId(fields) {

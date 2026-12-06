@@ -10,7 +10,7 @@ const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"
 const TEXT = "#2f2a24";
 const GRID = "#ece6da";
 
-const range = { from: "", to: "", membersOnly: false };
+const range = { from: "", to: "", site: "", membersOnly: false };
 const charts = [];
 let renderToken = 0;
 const TOO_MANY = `圖表只畫前 ${SERIES.length} 條，其他的請看下方數據表。`;
@@ -59,7 +59,7 @@ function dataTable(head, rows) {
 }
 
 const empty = (title, msg) => h("section", { class: "card" }, h("h2", {}, title), h("p", { class: "muted" }, msg));
-const q = (extra = {}) => new URLSearchParams({ from: range.from, to: range.to, ...extra });
+const q = (extra = {}) => new URLSearchParams({ from: range.from, to: range.to, ...(range.site ? { site: range.site } : {}), ...extra });
 
 async function personHoursCard() {
   const title = "每月人時";
@@ -183,7 +183,10 @@ async function renderReports() {
     h("h1", {}, "報表"),
     h("div", { class: "filters" },
       h("label", { class: "field" }, h("span", { class: "label" }, "從"), h("input", { type: "date", value: range.from, onchange: (e) => { range.from = e.target.value; rerender(); } })),
-      h("label", { class: "field" }, h("span", { class: "label" }, "到"), h("input", { type: "date", value: range.to, onchange: (e) => { range.to = e.target.value; rerender(); } }))),
+      h("label", { class: "field" }, h("span", { class: "label" }, "到"), h("input", { type: "date", value: range.to, onchange: (e) => { range.to = e.target.value; rerender(); } })),
+      h("label", { class: "field" }, h("span", { class: "label" }, "場域"), h("select", { onchange: (e) => { range.site = e.target.value; rerender(); } },
+        h("option", { value: "" }, "全部"),
+        store.boot.sites.map((s) => h("option", { value: s.id, selected: s.id === range.site }, s.name))))),
     h("p", {}, h("label", {}, h("input", { type: "checkbox", checked: range.membersOnly, onchange: (e) => { range.membersOnly = e.target.checked; rerender(); } }), " 人時只算兩位成員")),
     h("p", { class: "muted" }, "載入中…"),
   );

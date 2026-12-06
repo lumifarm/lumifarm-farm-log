@@ -3,7 +3,7 @@ import { api, ApiError } from "../api.js";
 import { show } from "../app.js";
 import { store, typeByKey, typeById, listItems } from "../store.js";
 import { todayInTaipei } from "../lib/time.js";
-import { emptyData, emptyRow, toPayload, fromRecord } from "../lib/form-model.js";
+import { emptyData, emptyRow, toPayload, fromRecord, defaultSiteId } from "../lib/form-model.js";
 import { resizeToJpeg, readTakenAt } from "../lib/image.js";
 
 function chips(options, selected, { multi, onChange }) {
@@ -127,7 +127,7 @@ export async function renderRecordForm({ typeKey, recordId }) {
 
   const state = record ? fromRecord(record, type) : {
     date: todayInTaipei(), start_time: "", hours: 1, helper_count: 0,
-    member_ids: [store.boot.me.id], plot_ids: [], notes: "", data: emptyData(type.fields),
+    member_ids: [store.boot.me.id], plot_ids: [], site_id: defaultSiteId(store.boot.sites), notes: "", data: emptyData(type.fields),
   };
   let newFiles = [];
   const errorBox = h("div", { class: "error", hidden: true });
@@ -138,6 +138,11 @@ export async function renderRecordForm({ typeKey, recordId }) {
   const plotField = type.plot_mode === "none" ? "" : field(type.plot_mode === "single" ? "區塊（選一個）" : "區塊（可複選）",
     chips(listItems("plots", {}).concat(store.boot.plots.filter((p) => !p.active && state.plot_ids.includes(p.id))).map((p) => [p.id, p.name]),
       state.plot_ids, { multi: type.plot_mode === "multi", onChange: (s) => { state.plot_ids = s; } }), { required: true });
+
+  const sites = store.boot.sites.filter((s) => s.active || s.id === state.site_id);
+  const siteField = field("場域（選填）", h("select", { onchange: (e) => { state.site_id = e.target.value; } },
+    h("option", { value: "" }, "不指定"),
+    sites.map((s) => h("option", { value: s.id, selected: s.id === state.site_id }, s.name))));
 
   const existingPhotos = record ? h("div", { class: "thumbs" }, record.photos.map((p) => {
     const box = h("div", { class: "thumb" },
@@ -202,6 +207,7 @@ export async function renderRecordForm({ typeKey, recordId }) {
     h("div", { class: "row2" },
       field("日期", h("input", { type: "date", required: true, value: state.date, onchange: (e) => { state.date = e.target.value; } }), { required: true }),
       field("開始時間", h("input", { type: "time", value: state.start_time, onchange: (e) => { state.start_time = e.target.value; } }))),
+    siteField,
     field("工時", stepper(state.hours, { step: 0.25, min: 0, max: 24, format: (v) => `${v} 小時`, onChange: (v) => { state.hours = v; } }), { required: true }),
     field("參與成員", chips(members.map((m) => [m.id, m.display_name]), state.member_ids, { multi: true, onChange: (s) => { state.member_ids = s; } }), { required: true }),
     field("其他幫忙人數", stepper(state.helper_count, { step: 1, min: 0, max: 500, format: (v) => `${v} 人`, onChange: (v) => { state.helper_count = v; } })),

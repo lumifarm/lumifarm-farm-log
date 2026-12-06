@@ -8,10 +8,14 @@ const LISTS = {
   machines: { prefix: "mach", cols: { name: "string", kind: "string", notes: "string", active: "flag", sort: "int" } },
   crops: { prefix: "crop", cols: { name: "string", variety: "string", active: "flag", sort: "int" } },
   materials: { prefix: "mat", cols: { name: "string", kind: "string", default_unit: "string", active: "flag", sort: "int" } },
+  sites: { prefix: "site", cols: { name: "string", notes: "string", active: "flag", sort: "int" } },
 };
 
+// Sites (場域) are a record-level choice, not something custom fields can reference.
+export const LIST_KINDS = [...REF_KINDS, "sites"];
+
 function listDef(kind) {
-  if (!REF_KINDS.includes(kind)) throw new HttpError(404, "not_found", "找不到這個清單");
+  if (!LIST_KINDS.includes(kind)) throw new HttpError(404, "not_found", "找不到這個清單");
   return LISTS[kind];
 }
 
@@ -35,7 +39,7 @@ function pickColumns(def, body) {
 
 export async function loadAllLists(db) {
   const out = {};
-  for (const kind of REF_KINDS) {
+  for (const kind of LIST_KINDS) {
     const { results } = await db.prepare(`SELECT * FROM ${kind} ORDER BY sort, name`).all();
     out[kind] = results;
   }
@@ -44,7 +48,7 @@ export async function loadAllLists(db) {
 
 export async function refExistsLoader(db) {
   const sets = {};
-  for (const kind of REF_KINDS) {
+  for (const kind of LIST_KINDS) {
     const { results } = await db.prepare(`SELECT id FROM ${kind}`).all();
     sets[kind] = new Set(results.map((r) => r.id));
   }

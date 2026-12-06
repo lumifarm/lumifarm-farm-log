@@ -27,12 +27,12 @@ const names = (ids, map) => ids.map((id) => map.get(id) ?? id).join("、");
 export function recordsToCsv(type, records, lookups) {
   const flat = type.fields.filter((f) => f.type !== "group");
   const group = type.fields.find((f) => f.type === "group");
-  const header = ["紀錄ID", "日期", "開始時間", "工時(小時)", "參與成員", "其他幫忙人數", "人時", "區塊", "備註",
+  const header = ["紀錄ID", "日期", "開始時間", "工時(小時)", "參與成員", "其他幫忙人數", "人時", "場域", "區塊", "備註",
     ...flat.flatMap(headerFor), ...(group ? ["明細ID", ...group.fields.flatMap(headerFor)] : [])];
   const lines = [header.map(cell).join(",")];
   for (const r of records) {
     const base = [r.id, r.date, r.start_time, r.duration_min / 60, names(r.member_ids, lookups.members), r.helper_count,
-      personHours(r), names(r.all_plot_ids ?? r.plot_ids, lookups.plots), r.notes,
+      personHours(r), r.site_id ? (lookups.sites?.get(r.site_id) ?? r.site_id) : "", names(r.all_plot_ids ?? r.plot_ids, lookups.plots), r.notes,
       ...flat.flatMap((f) => valueFor(f, r.data[f.id], lookups))];
     if (!group) {
       lines.push(base.map(cell).join(","));

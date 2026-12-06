@@ -4,6 +4,7 @@ import { show } from "../app.js";
 import { store, loadBoot } from "../store.js";
 
 const LISTS = [
+  ["sites", "場域", "例如：樸爪農園、社區菜園"],
   ["plots", "區塊", "例如：東區、溫室"],
   ["machines", "農機", "例如：割草機、中耕機"],
   ["crops", "作物", "例如：地瓜葉、茄子"],

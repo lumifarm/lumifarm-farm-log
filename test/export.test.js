@@ -39,10 +39,10 @@ describe("stats and export API", () => {
     expect(r.data.split("\r\n")).toHaveLength(4);
   });
 
-  it("export full contains all 11 tables", async () => {
+  it("export full contains all 12 tables", async () => {
     await call("/api/records", { method: "POST", body: weeding() });
     const r = await call("/api/export/full");
-    expect(Object.keys(r.data.tables).sort()).toEqual(["crops", "machines", "materials", "members", "photos", "plots", "record_members", "record_plots", "record_revisions", "record_types", "records"]);
+    expect(Object.keys(r.data.tables).sort()).toEqual(["crops", "machines", "materials", "members", "photos", "plots", "record_members", "record_plots", "record_revisions", "record_types", "records", "sites"]);
     expect(r.data.tables.records).toHaveLength(1);
     expect(r.data.exported_at).toMatch(/Z$/);
   });

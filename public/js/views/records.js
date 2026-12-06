@@ -4,7 +4,7 @@ import { show } from "../app.js";
 import { store, typeById, names, nameOf } from "../store.js";
 import { recordSummary } from "./home.js";
 
-const filters = { from: "", to: "", type: "", plot: "", member: "" };
+const filters = { from: "", to: "", type: "", site: "", plot: "", member: "" };
 
 function select(label, value, options, onChange) {
   return h("label", { class: "field" }, h("span", { class: "label" }, label),
@@ -38,6 +38,7 @@ async function renderList() {
       h("label", { class: "field" }, h("span", { class: "label" }, "從"), h("input", { type: "date", value: filters.from, onchange: (e) => set("from")(e.target.value) })),
       h("label", { class: "field" }, h("span", { class: "label" }, "到"), h("input", { type: "date", value: filters.to, onchange: (e) => set("to")(e.target.value) })),
       select("類型", filters.type, store.boot.record_types.map((t) => [t.id, `${t.icon} ${t.name}`]), set("type")),
+      select("場域", filters.site, store.boot.sites.map((s) => [s.id, s.name]), set("site")),
       select("區塊", filters.plot, store.boot.plots.map((p) => [p.id, p.name]), set("plot")),
       select("成員", filters.member, store.boot.members.map((m) => [m.id, m.display_name]), set("member")),
     ),
@@ -60,6 +61,7 @@ export function formatValue(def, v) {
 export function recordDetails(record, type) {
   const rows = [
     ["日期", `${record.date}${record.start_time ? ` ${record.start_time}` : ""}`],
+    ["場域", record.site_id ? nameOf("sites", record.site_id) : "不指定"],
     ["工時", fmtHours(record.duration_min)],
     ["參與成員", names("members", record.member_ids)],
     ["其他幫忙人數", `${record.helper_count} 人`],

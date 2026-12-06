@@ -7,7 +7,7 @@ describe("schema", () => {
   it("creates all tables", async () => {
     const { results } = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all();
     const names = results.map((r) => r.name).filter((n) => !/^(_cf|sqlite_|d1_)/.test(n));
-    expect(names).toEqual(["crops", "machines", "materials", "members", "photos", "plots", "record_members", "record_plots", "record_revisions", "record_types", "records"]);
+    expect(names).toEqual(["crops", "machines", "materials", "members", "photos", "plots", "record_members", "record_plots", "record_revisions", "record_types", "records", "sites"]);
   });
 
   it("rejects duration over 24h", async () => {

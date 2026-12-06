@@ -1,4 +1,4 @@
-export const TABLES = ["members", "plots", "machines", "crops", "materials", "record_types", "records", "record_members", "record_plots", "photos", "record_revisions"];
+export const TABLES = ["members", "plots", "machines", "crops", "materials", "sites", "record_types", "records", "record_members", "record_plots", "photos", "record_revisions"];
 
 export async function dumpAllTables(db) {
   const tables = {};

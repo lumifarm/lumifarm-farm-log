@@ -5,14 +5,14 @@ const lookups = {
   members: new Map([["m_a", "甲"], ["m_b", "乙"]]),
   plots: new Map([["p1", "東區"], ["p2", "西區"]]),
   crops: new Map([["c1", "地瓜葉"], ["c2", "茄子"]]),
-  machines: new Map(), materials: new Map(),
+  machines: new Map(), materials: new Map(), sites: new Map([["site_puzhua", "樸爪農園"]]),
 };
 const HARVEST = { key: "harvest", fields: [{ id: "f_items", label: "採收明細", type: "group", fields: [
   { id: "f_crop", label: "作物", type: "ref", ref: "crops" },
   { id: "f_weight", label: "重量", type: "number", unit: "公斤" },
   { id: "f_grade", label: "品質", type: "select", options: ["A"], hidden: true },
 ] }] };
-const base = { id: "rec_1", date: "2026-12-06", start_time: null, duration_min: 90, helper_count: 1, member_ids: ["m_a"], all_plot_ids: ["p1", "p2"], notes: "" };
+const base = { id: "rec_1", date: "2026-12-06", start_time: null, duration_min: 90, helper_count: 1, member_ids: ["m_a"], site_id: "site_puzhua", all_plot_ids: ["p1", "p2"], notes: "" };
 
 describe("csv", () => {
   it("csv one line per harvest row with BOM and CRLF", () => {
@@ -22,9 +22,9 @@ describe("csv", () => {
     ] } }], lookups);
     expect(csv.startsWith("﻿")).toBe(true);
     const lines = csv.slice(1).split("\r\n");
-    expect(lines[0]).toBe("紀錄ID,日期,開始時間,工時(小時),參與成員,其他幫忙人數,人時,區塊,備註,明細ID,作物,重量,重量_單位,品質");
-    expect(lines[1]).toBe("rec_1,2026-12-06,,1.5,甲,1,3,東區、西區,,row_1,地瓜葉,2.3,公斤,");
-    expect(lines[2]).toBe("rec_1,2026-12-06,,1.5,甲,1,3,東區、西區,,row_2,茄子,1.1,公斤,");
+    expect(lines[0]).toBe("紀錄ID,日期,開始時間,工時(小時),參與成員,其他幫忙人數,人時,場域,區塊,備註,明細ID,作物,重量,重量_單位,品質");
+    expect(lines[1]).toBe("rec_1,2026-12-06,,1.5,甲,1,3,樸爪農園,東區、西區,,row_1,地瓜葉,2.3,公斤,");
+    expect(lines[2]).toBe("rec_1,2026-12-06,,1.5,甲,1,3,樸爪農園,東區、西區,,row_2,茄子,1.1,公斤,");
     expect(lines).toHaveLength(4);
     expect(lines[3]).toBe("");
   });

@@ -58,6 +58,8 @@ async function validatePayload(db, type, body) {
   if (type.plot_mode === "multi" && uniquePlots.length === 0) throw bad("至少要選一個區塊");
 
   const refExists = await refExistsLoader(db);
+  const siteId = body.site_id ?? null;
+  if (siteId !== null && (typeof siteId !== "string" || !refExists("sites", siteId))) throw bad("選到的場域不存在");
   for (const p of uniquePlots) if (!refExists("plots", p)) throw bad("選到的區塊不存在");
 
   const { errors, data } = validateRecordData(type.fields, body.data ?? {}, refExists);
@@ -65,7 +67,7 @@ async function validatePayload(db, type, body) {
 
   const allPlots = [...new Set([...uniquePlots, ...collectGroupPlots(type, data)])];
   return {
-    date: body.date, start_time: startTime, duration_min: dur, helper_count: helpers, notes,
+    date: body.date, site_id: siteId, start_time: startTime, duration_min: dur, helper_count: helpers, notes,
     member_ids: uniqueMembers, plot_ids: uniquePlots, all_plot_ids: allPlots, data,
   };
 }
@@ -87,6 +89,7 @@ function buildWhere(filter) {
   if (filter.from) { where.push("r.date >= ?"); binds.push(filter.from); }
   if (filter.to) { where.push("r.date <= ?"); binds.push(filter.to); }
   if (filter.type) { where.push("r.type_id = ?"); binds.push(filter.type); }
+  if (filter.site) { where.push("r.site_id = ?"); binds.push(filter.site); }
   if (filter.plot) { where.push("EXISTS (SELECT 1 FROM record_plots rp WHERE rp.record_id = r.id AND rp.plot_id = ?)"); binds.push(filter.plot); }
   if (filter.member) { where.push("EXISTS (SELECT 1 FROM record_members rm WHERE rm.record_id = r.id AND rm.member_id = ?)"); binds.push(filter.member); }
   if (filter.before) {
@@ -161,8 +164,8 @@ async function createRecord({ env, request, user }) {
   const now = new Date().toISOString();
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO records (id, type_id, date, start_time, duration_min, helper_count, notes, data_json, created_by, created_at, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    ).bind(id, type.id, v.date, v.start_time, v.duration_min, v.helper_count, v.notes, JSON.stringify(v.data), user.id, now, user.id, now),
+      "INSERT INTO records (id, type_id, date, site_id, start_time, duration_min, helper_count, notes, data_json, created_by, created_at, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, type.id, v.date, v.site_id, v.start_time, v.duration_min, v.helper_count, v.notes, JSON.stringify(v.data), user.id, now, user.id, now),
     ...linkStatements(env.DB, id, v),
   ]);
   return json(await loadRecord(env.DB, id), 201);
@@ -186,8 +189,8 @@ async function updateRecord({ env, params, request, user }) {
   try {
     await env.DB.batch([
       env.DB.prepare(
-        "UPDATE records SET date = ?, start_time = ?, duration_min = ?, helper_count = ?, notes = ?, data_json = ?, updated_by = ?, updated_at = ? WHERE id = ? AND updated_at = ? AND deleted_at IS NULL",
-      ).bind(v.date, v.start_time, v.duration_min, v.helper_count, v.notes, JSON.stringify(v.data), user.id, now, params.id, current.updated_at),
+        "UPDATE records SET date = ?, site_id = ?, start_time = ?, duration_min = ?, helper_count = ?, notes = ?, data_json = ?, updated_by = ?, updated_at = ? WHERE id = ? AND updated_at = ? AND deleted_at IS NULL",
+      ).bind(v.date, v.site_id, v.start_time, v.duration_min, v.helper_count, v.notes, JSON.stringify(v.data), user.id, now, params.id, current.updated_at),
       // If the UPDATE matched nothing (someone saved in between), snapshot_json becomes NULL,
       // the NOT NULL constraint fails and the whole batch rolls back.
       env.DB.prepare(
@@ -225,7 +228,7 @@ async function listRecords({ env, url }) {
   const before = q.get("before");
   if (before && before.split("|").length !== 3) throw bad("分頁參數不正確");
   const records = await loadRecords(env.DB, {
-    from: q.get("from") || undefined, to: q.get("to") || undefined, type: q.get("type") || undefined,
+    from: q.get("from") || undefined, to: q.get("to") || undefined, type: q.get("type") || undefined, site: q.get("site") || undefined,
     plot: q.get("plot") || undefined, member: q.get("member") || undefined, before: before || undefined, limit: limit + 1,
   });
   const page = records.slice(0, limit);

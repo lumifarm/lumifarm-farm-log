@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { hoursToMinutes, minutesToHours } from "../public/js/lib/time.js";
 import { fitWithin } from "../public/js/lib/image.js";
-import { emptyData, toPayload, fromRecord } from "../public/js/lib/form-model.js";
+import { emptyData, toPayload, fromRecord, defaultSiteId } from "../public/js/lib/form-model.js";
 
 const HARVEST = { id: "rt_harvest", plot_mode: "none", fields: [{ id: "f_items", label: "採收明細", type: "group", min_rows: 1, fields: [
   { id: "f_crop", label: "作物", type: "ref", ref: "crops", required: true },
@@ -48,7 +48,7 @@ describe("form model", () => {
     };
     expect(toPayload(state, HARVEST)).toEqual({
       type_id: "rt_harvest", date: "2026-12-06", start_time: null, duration_min: 90, helper_count: 0,
-      member_ids: ["m_a"], plot_ids: [], notes: "",
+      member_ids: ["m_a"], plot_ids: [], site_id: null, notes: "",
       data: { f_items: [
         { f_crop: "c1", f_weight: { value: 2.3, unit: "公斤" } },
         { _row: "row_x", f_crop: "c2", f_weight: { value: 1, unit: "公斤" }, f_count: { value: 3, unit: "把" } },
@@ -65,14 +65,21 @@ describe("form model", () => {
   it("fromRecord round-trips toPayload", () => {
     const record = {
       id: "rec_1", type_id: "rt_harvest", date: "2026-12-06", start_time: null, duration_min: 90, helper_count: 1,
-      member_ids: ["m_a"], plot_ids: [], notes: "n", updated_at: "u",
+      member_ids: ["m_a"], plot_ids: [], site_id: "site_puzhua", notes: "n", updated_at: "u",
       data: { f_items: [{ _row: "row_1", f_crop: "c1", f_weight: { value: 2.3, unit: "公斤" } }] },
     };
     const state = fromRecord(record, HARVEST);
     expect(state.hours).toBe(1.5);
     expect(state.data.f_items[0].f_count).toEqual({ value: "", unit: "個" });
-    const { type_id, date, start_time, duration_min, helper_count, member_ids, plot_ids, notes, data } = record;
-    expect(toPayload(state, HARVEST)).toEqual({ type_id, date, start_time, duration_min, helper_count, member_ids, plot_ids, notes, data });
+    const { type_id, date, start_time, duration_min, helper_count, member_ids, plot_ids, site_id, notes, data } = record;
+    expect(toPayload(state, HARVEST)).toEqual({ type_id, date, start_time, duration_min, helper_count, member_ids, plot_ids, site_id, notes, data });
+  });
+
+  it("defaultSiteId picks the only active site, otherwise none", () => {
+    expect(defaultSiteId([{ id: "s1", active: 1 }])).toBe("s1");
+    expect(defaultSiteId([{ id: "s1", active: 1 }, { id: "s2", active: 0 }])).toBe("s1");
+    expect(defaultSiteId([{ id: "s1", active: 1 }, { id: "s2", active: 1 }])).toBe("");
+    expect(defaultSiteId([])).toBe("");
   });
 });
 

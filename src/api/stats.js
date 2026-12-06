@@ -9,7 +9,7 @@ export function rangeFrom(url) {
   const from = url.searchParams.get("from") || undefined;
   const to = url.searchParams.get("to") || undefined;
   for (const d of [from, to]) if (d && !isValidDate(d)) throw new HttpError(400, "invalid", "日期格式不正確");
-  return { from, to };
+  return { from, to, site: url.searchParams.get("site") || undefined };
 }
 
 async function personHoursRoute({ env, url }) {

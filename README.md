@@ -1,6 +1,6 @@
-# 樸爪農園農務日誌
+# 光農合作社群工作日誌
 
-光農合作社群在樸爪農園使用的農務日誌，網址是 `log.lumifarm.org`，只有兩位成員能登入。用來記錄工時、收穫和土壤檢測，追蹤趨合農法實行後的變化。
+光農合作社群的工作日誌，網址是 `log.lumifarm.org`，給管理者和志工記錄農務。只有加進成員名單的人能登入。用來記錄工時、收穫和土壤檢測，追蹤趨合農法實行後的變化。每筆紀錄可以選擇場域（目前是樸爪農園），也可以不指定。
 
 - 設計文件：[docs/superpowers/specs/2026-12-06-farm-log-design.md](docs/superpowers/specs/2026-12-06-farm-log-design.md)
 - 實作計畫：[docs/superpowers/plans/2026-12-06-farm-log.md](docs/superpowers/plans/2026-12-06-farm-log.md)
@@ -59,3 +59,4 @@ npm run dev                   # http://localhost:8788
 - 欄位建立後不能刪除，只能隱藏；數字欄位的單位和選項只能新增。這樣舊紀錄才不會壞掉。
 - 修改紀錄時，舊版本會存進 `record_revisions`；刪除只做標記，不會真正刪掉。
 - 人時 = 工時 ×（參與成員數 + 其他幫忙人數）。
+- 新增成員要做兩件事：Cloudflare Access 的「成員」原則加上 Email，以及 `members` 表新增一筆（指令見上方部署第 5 步）。
