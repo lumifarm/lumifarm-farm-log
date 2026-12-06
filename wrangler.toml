@@ -5,7 +5,7 @@ compatibility_date = "2026-08-15"
 [[d1_databases]]
 binding = "DB"
 database_name = "lumifarm-farm-log"
-database_id = "00000000-0000-0000-0000-000000000000"  # Task 12 換成真的
+database_id = "fef8ca94-8088-4082-a1ad-a2d2b09954fa"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

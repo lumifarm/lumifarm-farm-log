@@ -8,7 +8,7 @@ crons = ["0 19 * * *"]  # 每天台北時間 03:00
 [[d1_databases]]
 binding = "DB"
 database_name = "lumifarm-farm-log"
-database_id = "00000000-0000-0000-0000-000000000000"  # Task 12 換成真的
+database_id = "fef8ca94-8088-4082-a1ad-a2d2b09954fa"
 
 [[r2_buckets]]
 binding = "PHOTOS"
