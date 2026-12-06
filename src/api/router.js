@@ -1,0 +1,32 @@
+import { authenticate } from "../lib/auth.js";
+import { HttpError, json, errorResponse } from "../lib/http.js";
+
+const meRoutes = [["GET", "/api/me", async ({ user }) => json(user)]];
+
+const ROUTES = [...meRoutes].map(([method, pattern, handler]) => {
+  const keys = [];
+  const re = new RegExp(
+    "^" + pattern.replace(/:([a-z_]+)/g, (_, k) => { keys.push(k); return "([^/]+)"; }) + "/?$",
+  );
+  return { method, re, keys, handler };
+});
+
+export async function handleApi(request, env, deps = {}) {
+  try {
+    const user = await authenticate(request, env, deps);
+    const url = new URL(request.url);
+    let pathMatched = false;
+    for (const r of ROUTES) {
+      const m = url.pathname.match(r.re);
+      if (!m) continue;
+      pathMatched = true;
+      if (r.method !== request.method) continue;
+      const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      return await r.handler({ request, env, url, params, user, deps });
+    }
+    if (pathMatched) throw new HttpError(405, "method_not_allowed", "不支援這個操作");
+    throw new HttpError(404, "not_found", "找不到這個項目");
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
