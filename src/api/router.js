@@ -5,8 +5,10 @@ import { listRoutes } from "./lists.js";
 import { typeRoutes } from "./types.js";
 import { recordRoutes } from "./records.js";
 import { photoRoutes } from "./photos.js";
+import { statsRoutes } from "./stats.js";
+import { exportRoutes } from "./export.js";
 
-const ROUTES = [...bootstrapRoutes, ...listRoutes, ...typeRoutes, ...recordRoutes, ...photoRoutes].map(([method, pattern, handler]) => {
+const ROUTES = [...bootstrapRoutes, ...listRoutes, ...typeRoutes, ...recordRoutes, ...photoRoutes, ...statsRoutes, ...exportRoutes].map(([method, pattern, handler]) => {
   const keys = [];
   const re = new RegExp(
     "^" + pattern.replace(/:([a-z_]+)/g, (_, k) => { keys.push(k); return "([^/]+)"; }) + "/?$",
