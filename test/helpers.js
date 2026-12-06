@@ -32,3 +32,33 @@ export async function call(path, opts = {}, who = asA) {
   try { data = JSON.parse(text); } catch { data = text; }
   return { status: res.status, data, res };
 }
+
+export async function seedLists() {
+  const rows = [
+    ["plots", "plot_e", "東區"], ["plots", "plot_w", "西區"],
+    ["crops", "crop_sp", "地瓜葉"], ["crops", "crop_eg", "茄子"],
+    ["machines", "mach_mower", "割草機"], ["materials", "mat_compost", "堆肥"],
+  ];
+  for (const [table, id, name] of rows) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO ${table} (id, name) VALUES (?, ?)`).bind(id, name).run();
+  }
+}
+
+export function weeding(overrides = {}) {
+  return {
+    type_id: "rt_weeding", date: "2026-12-06", start_time: "08:30", duration_min: 120, helper_count: 0,
+    member_ids: ["m_a", "m_b"], plot_ids: ["plot_e"], notes: "", data: { f_method: "人工" }, ...overrides,
+  };
+}
+
+export function harvest(overrides = {}) {
+  return {
+    type_id: "rt_harvest", date: "2026-12-06", start_time: null, duration_min: 90, helper_count: 0,
+    member_ids: ["m_a"], plot_ids: [], notes: "",
+    data: { f_items: [
+      { f_crop: "crop_sp", f_plot: "plot_e", f_weight: { value: 2.3 } },
+      { f_crop: "crop_eg", f_plot: "plot_w", f_weight: { value: 1.1 } },
+    ] },
+    ...overrides,
+  };
+}

@@ -3,8 +3,9 @@ import { HttpError, errorResponse } from "../lib/http.js";
 import { bootstrapRoutes } from "./bootstrap.js";
 import { listRoutes } from "./lists.js";
 import { typeRoutes } from "./types.js";
+import { recordRoutes } from "./records.js";
 
-const ROUTES = [...bootstrapRoutes, ...listRoutes, ...typeRoutes].map(([method, pattern, handler]) => {
+const ROUTES = [...bootstrapRoutes, ...listRoutes, ...typeRoutes, ...recordRoutes].map(([method, pattern, handler]) => {
   const keys = [];
   const re = new RegExp(
     "^" + pattern.replace(/:([a-z_]+)/g, (_, k) => { keys.push(k); return "([^/]+)"; }) + "/?$",
