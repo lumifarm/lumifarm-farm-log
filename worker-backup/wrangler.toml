@@ -1,6 +1,8 @@
 name = "lumifarm-farm-log-backup"
 main = "src/index.js"
 compatibility_date = "2026-08-15"
+workers_dev = false  # 只靠排程執行，不需要公開網址
+preview_urls = false
 
 [triggers]
 crons = ["0 19 * * *"]  # 每天台北時間 03:00
